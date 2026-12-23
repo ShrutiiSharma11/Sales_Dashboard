@@ -1,0 +1,88 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "intl_10",
+  "position": {
+    "x": 856,
+    "y": 456,
+    "z": 1000,
+    "height": 248,
+    "width": 408,
+    "tabOrder": 4560856
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "International"
+                    }
+                  },
+                  "Property": "Customer"
+                }
+              },
+              "queryRef": "International.Customer",
+              "nativeQueryRef": "Customer"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "International"
+                    }
+                  },
+                  "Property": "Intl Pieces"
+                }
+              },
+              "queryRef": "International.Intl Pieces",
+              "nativeQueryRef": "Intl Pieces"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "International"
+                    }
+                  },
+                  "Property": "Intl Sales"
+                }
+              },
+              "queryRef": "International.Intl Sales",
+              "nativeQueryRef": "Intl Sales"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Customer summary'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

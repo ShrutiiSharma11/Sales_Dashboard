@@ -1,0 +1,539 @@
+{
+  "compatibilityLevel": 1567,
+  "model": {
+    "culture": "en-US",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "sourceQueryCulture": "en-US",
+    "tables": [
+      {
+        "name": "Amazon",
+        "columns": [
+          {
+            "name": "OrderID",
+            "dataType": "string",
+            "sourceColumn": "OrderID",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Date",
+            "dataType": "dateTime",
+            "sourceColumn": "Date",
+            "summarizeBy": "none",
+            "formatString": "dd MMM yy"
+          },
+          {
+            "name": "Month",
+            "dataType": "string",
+            "sourceColumn": "Month",
+            "summarizeBy": "none",
+            "sortByColumn": "MonthKey"
+          },
+          {
+            "name": "MonthKey",
+            "dataType": "int64",
+            "sourceColumn": "MonthKey",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Status",
+            "dataType": "string",
+            "sourceColumn": "Status",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "StatusGroup",
+            "dataType": "string",
+            "sourceColumn": "StatusGroup",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Fulfilment",
+            "dataType": "string",
+            "sourceColumn": "Fulfilment",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ServiceLevel",
+            "dataType": "string",
+            "sourceColumn": "ServiceLevel",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Style",
+            "dataType": "string",
+            "sourceColumn": "Style",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "SKU",
+            "dataType": "string",
+            "sourceColumn": "SKU",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Category",
+            "dataType": "string",
+            "sourceColumn": "Category",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Size",
+            "dataType": "string",
+            "sourceColumn": "Size",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Qty",
+            "dataType": "int64",
+            "sourceColumn": "Qty",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Amount",
+            "dataType": "double",
+            "sourceColumn": "Amount",
+            "summarizeBy": "none",
+            "formatString": "\"₹\"#,0"
+          },
+          {
+            "name": "State",
+            "dataType": "string",
+            "sourceColumn": "State",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "City",
+            "dataType": "string",
+            "sourceColumn": "City",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "CustomerType",
+            "dataType": "string",
+            "sourceColumn": "CustomerType",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Amazon",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(Binary.Decompress(File.Contents(DataFolder & \"\\Amazon.csv.gz\"), Compression.GZip), [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {{\"OrderID\", type text}, {\"Date\", type date}, {\"Month\", type text}, {\"MonthKey\", Int64.Type}, {\"Status\", type text}, {\"StatusGroup\", type text}, {\"Fulfilment\", type text}, {\"ServiceLevel\", type text}, {\"Style\", type text}, {\"SKU\", type text}, {\"Category\", type text}, {\"Size\", type text}, {\"Qty\", Int64.Type}, {\"Amount\", type number}, {\"State\", type text}, {\"City\", type text}, {\"CustomerType\", type text}}, \"en-US\")",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Net Sales",
+            "expression": "CALCULATE(SUM(Amazon[Amount]), KEEPFILTERS(NOT(Amazon[StatusGroup] IN {\"Cancelled\", \"Returned / Lost\"})))",
+            "formatString": "\"₹\"#,0"
+          },
+          {
+            "name": "Orders",
+            "expression": "CALCULATE(DISTINCTCOUNT(Amazon[OrderID]), KEEPFILTERS(NOT(Amazon[StatusGroup] IN {\"Cancelled\", \"Returned / Lost\"})))",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Units Sold",
+            "expression": "CALCULATE(SUM(Amazon[Qty]), KEEPFILTERS(NOT(Amazon[StatusGroup] IN {\"Cancelled\", \"Returned / Lost\"})))",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Avg Order Value",
+            "expression": "DIVIDE([Net Sales], [Orders])",
+            "formatString": "\"₹\"#,0"
+          },
+          {
+            "name": "Cancel Rate",
+            "expression": "DIVIDE(CALCULATE(COUNTROWS(Amazon), KEEPFILTERS(Amazon[StatusGroup] = \"Cancelled\")), COUNTROWS(Amazon))",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Order Lines",
+            "expression": "COUNTROWS(Amazon)",
+            "formatString": "#,0"
+          }
+        ]
+      },
+      {
+        "name": "International",
+        "columns": [
+          {
+            "name": "Date",
+            "dataType": "dateTime",
+            "sourceColumn": "Date",
+            "summarizeBy": "none",
+            "formatString": "dd MMM yy"
+          },
+          {
+            "name": "Month",
+            "dataType": "string",
+            "sourceColumn": "Month",
+            "summarizeBy": "none",
+            "sortByColumn": "MonthKey"
+          },
+          {
+            "name": "MonthKey",
+            "dataType": "int64",
+            "sourceColumn": "MonthKey",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Customer",
+            "dataType": "string",
+            "sourceColumn": "Customer",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Style",
+            "dataType": "string",
+            "sourceColumn": "Style",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "SKU",
+            "dataType": "string",
+            "sourceColumn": "SKU",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Size",
+            "dataType": "string",
+            "sourceColumn": "Size",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Pieces",
+            "dataType": "double",
+            "sourceColumn": "Pieces",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Rate",
+            "dataType": "double",
+            "sourceColumn": "Rate",
+            "summarizeBy": "none",
+            "formatString": "\"₹\"#,0"
+          },
+          {
+            "name": "Amount",
+            "dataType": "double",
+            "sourceColumn": "Amount",
+            "summarizeBy": "none",
+            "formatString": "\"₹\"#,0"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "International",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(Binary.Decompress(File.Contents(DataFolder & \"\\International.csv.gz\"), Compression.GZip), [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {{\"Date\", type date}, {\"Month\", type text}, {\"MonthKey\", Int64.Type}, {\"Customer\", type text}, {\"Style\", type text}, {\"SKU\", type text}, {\"Size\", type text}, {\"Pieces\", type number}, {\"Rate\", type number}, {\"Amount\", type number}}, \"en-US\")",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Intl Sales",
+            "expression": "SUM(International[Amount])",
+            "formatString": "\"₹\"#,0"
+          },
+          {
+            "name": "Intl Pieces",
+            "expression": "SUM(International[Pieces])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Intl Customers",
+            "expression": "DISTINCTCOUNT(International[Customer])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Intl Avg Price",
+            "expression": "DIVIDE([Intl Sales], [Intl Pieces])",
+            "formatString": "\"₹\"#,0"
+          }
+        ]
+      },
+      {
+        "name": "Inventory",
+        "columns": [
+          {
+            "name": "SKU",
+            "dataType": "string",
+            "sourceColumn": "SKU",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Design",
+            "dataType": "string",
+            "sourceColumn": "Design",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Category",
+            "dataType": "string",
+            "sourceColumn": "Category",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Size",
+            "dataType": "string",
+            "sourceColumn": "Size",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Color",
+            "dataType": "string",
+            "sourceColumn": "Color",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Stock",
+            "dataType": "int64",
+            "sourceColumn": "Stock",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Inventory",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(Binary.Decompress(File.Contents(DataFolder & \"\\Inventory.csv.gz\"), Compression.GZip), [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {{\"SKU\", type text}, {\"Design\", type text}, {\"Category\", type text}, {\"Size\", type text}, {\"Color\", type text}, {\"Stock\", Int64.Type}}, \"en-US\")",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Stock Units",
+            "expression": "SUM(Inventory[Stock])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "SKUs In Stock",
+            "expression": "CALCULATE(DISTINCTCOUNT(Inventory[SKU]), KEEPFILTERS(Inventory[Stock] > 0))",
+            "formatString": "#,0"
+          }
+        ]
+      },
+      {
+        "name": "Pricing",
+        "columns": [
+          {
+            "name": "Period",
+            "dataType": "string",
+            "sourceColumn": "Period",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "SKU",
+            "dataType": "string",
+            "sourceColumn": "SKU",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Style",
+            "dataType": "string",
+            "sourceColumn": "Style",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Catalog",
+            "dataType": "string",
+            "sourceColumn": "Catalog",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Category",
+            "dataType": "string",
+            "sourceColumn": "Category",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Platform",
+            "dataType": "string",
+            "sourceColumn": "Platform",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "TransferPrice",
+            "dataType": "double",
+            "sourceColumn": "TransferPrice",
+            "summarizeBy": "none",
+            "formatString": "\"₹\"#,0"
+          },
+          {
+            "name": "MRP",
+            "dataType": "double",
+            "sourceColumn": "MRP",
+            "summarizeBy": "none",
+            "formatString": "\"₹\"#,0"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Pricing",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(Binary.Decompress(File.Contents(DataFolder & \"\\Pricing.csv.gz\"), Compression.GZip), [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {{\"Period\", type text}, {\"SKU\", type text}, {\"Style\", type text}, {\"Catalog\", type text}, {\"Category\", type text}, {\"Platform\", type text}, {\"TransferPrice\", type number}, {\"MRP\", type number}}, \"en-US\")",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Avg MRP",
+            "expression": "AVERAGE(Pricing[MRP])",
+            "formatString": "\"₹\"#,0"
+          }
+        ]
+      },
+      {
+        "name": "Expense",
+        "columns": [
+          {
+            "name": "Type",
+            "dataType": "string",
+            "sourceColumn": "Type",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Item",
+            "dataType": "string",
+            "sourceColumn": "Item",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Amount",
+            "dataType": "double",
+            "sourceColumn": "Amount",
+            "summarizeBy": "none",
+            "formatString": "\"₹\"#,0"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Expense",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(Binary.Decompress(File.Contents(DataFolder & \"\\Expense.csv.gz\"), Compression.GZip), [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {{\"Type\", type text}, {\"Item\", type text}, {\"Amount\", type number}}, \"en-US\")",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Total Expense",
+            "expression": "CALCULATE(SUM(Expense[Amount]), KEEPFILTERS(Expense[Type] = \"Expense\"))",
+            "formatString": "\"₹\"#,0"
+          },
+          {
+            "name": "Total Received",
+            "expression": "CALCULATE(SUM(Expense[Amount]), KEEPFILTERS(Expense[Type] = \"Received\"))",
+            "formatString": "\"₹\"#,0"
+          },
+          {
+            "name": "Balance",
+            "expression": "[Total Received] - [Total Expense]",
+            "formatString": "\"₹\"#,0;-\"₹\"#,0"
+          }
+        ]
+      },
+      {
+        "name": "Warehouse",
+        "columns": [
+          {
+            "name": "Service",
+            "dataType": "string",
+            "sourceColumn": "Service",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Shiprocket",
+            "dataType": "string",
+            "sourceColumn": "Shiprocket",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "INCREFF",
+            "dataType": "string",
+            "sourceColumn": "INCREFF",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Warehouse",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(Binary.Decompress(File.Contents(DataFolder & \"\\Warehouse.csv.gz\"), Compression.GZip), [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {{\"Service\", type text}, {\"Shiprocket\", type text}, {\"INCREFF\", type text}}, \"en-US\")",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "expressions": [
+      {
+        "name": "DataFolder",
+        "kind": "m",
+        "expression": "\"C:\\SalesReport\\data\" meta [IsParameterQuery = true, Type = \"Text\", IsParameterQueryRequired = true]"
+      }
+    ],
+    "annotations": [
+      {
+        "name": "__PBI_TimeIntelligenceEnabled",
+        "value": "0"
+      }
+    ]
+  }
+}
